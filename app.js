@@ -5,7 +5,7 @@
 {
 /* ---------- settings ---------- */
 // Paste the web app address here after deploying Code.gs (it ends in /exec).
-const API_URL_DEFAULT = 'PASTE_YOUR_WEB_APP_URL_HERE';
+const API_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycby7l0aSDFvsUq7_MB4KTeQJINmgfD21lKqK98eQPF5OaiYZqEbKW_o6rL41VvTQXSaZzA/exec';
 const qs = new URLSearchParams(location.search);
 const API_URL = qs.get('api') || API_URL_DEFAULT;
 
