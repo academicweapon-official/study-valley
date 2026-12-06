@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study Valley</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="turn"><div class="ph"></div>Turn your phone sideways to play Study Valley</div>
+<div id="app">
+  <!-- the valley -->
+  <div id="stage">
+    <canvas id="scene" width="384" height="200"></canvas>
+    <div id="fx"></div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" hidden>
+    <div class="ui hpbox"><canvas id="hp" width="58" height="12"></canvas></div>
+    <div class="hudR">
+      <div class="ui goldbox"><span class="coin"></span><span id="gold">0</span></div>
+      <div class="ui small" id="satchel"><span class="bag"></span><span id="satchelN">0</span></div>
+      <button class="ui hudbtn" id="potionBtn" title="Drink a potion"><span class="potion"></span><span id="potionTxt">Potion</span></button>
+      <button class="ui hudbtn" id="showcaseBtn">Smith's Showcase</button>
+    </div>
+  </div>
+  <div id="guide" class="ui" hidden></div>
+  <div id="hint" class="ui" hidden></div>
+  <button id="marker" hidden><span class="ui pill">Ingredient to collect<small id="markerSub"></small></span><canvas id="arrow" width="11" height="12"></canvas></button>
+
+  <!-- login -->
+  <div id="login" class="screen">
+    <div class="ui loginCard">
+      <h1>Study Valley</h1>
+      <p>Gather ingredients, forge weapons, earn gold for Study Quest.</p>
+      <label for="codeIn">Your student code</label>
+      <input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="VALLEY-XXXX-XXXX">
+      <button class="btn" id="enterBtn">Enter the valley</button>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- question pop-up -->
+  <div id="pop" hidden>
+    <div class="dim"></div>
+    <div class="popCard">
+      <div class="popTop">
+        <canvas id="popIcon" width="24" height="24"></canvas>
+        <div class="popTitle"><b id="popName"></b><span id="popDiff" class="chip"></span></div>
+        <div class="popRight"><canvas id="popHp" width="58" height="12"></canvas><button class="x" id="popClose" aria-label="Back to the valley">✕</button></div>
+      </div>
+      <div id="retryBanner" class="banner" hidden></div>
+      <div class="qbox"><div id="qText"></div><img id="qImg" alt="" hidden></div>
+      <div id="popBody"></div>
+      <div id="kb"></div>
+      <div class="popBtns"><button class="btn sec kbTog" id="kbTog">⌨ Hide keyboard</button><button class="btn sec" id="backBtn">Back to the valley</button><button class="btn" id="checkBtn">Check my answer</button></div>
+    </div>
+  </div>
+
+  <!-- small dialogs -->
+  <div id="modal" hidden><div class="dim"></div><div class="ui modalCard" id="modalCard"></div></div>
+  <div id="toast" hidden></div>
+</div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
