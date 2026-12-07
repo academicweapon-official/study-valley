@@ -174,13 +174,37 @@ async function enter(code) {
     const r = await api('login');
     ME = r; SET = r.set; store.set('sv.code', CODE);
     $('login').hidden = true; hud();
-    toast('Welcome, ' + String(r.name || '').split(' ')[0] + '!');
+    showWelcome(r);
     proceed();
   } catch (e) { $('loginMsg').textContent = e.message; store.set('sv.code', null); }
   btn.disabled = false; btn.textContent = 'Enter the valley';
 }
 $('enterBtn').onclick = () => enter($('codeIn').value);
 $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') enter($('codeIn').value); });
+
+/* ---------- welcome label ---------- */
+const placeName = st => { st = String(st || 'the valley'); return /^the /i.test(st) ? 'the ' + st.slice(4) : 'the ' + st; };
+function showWelcome(r) {
+  const first = String(r.name || '').split(' ')[0];
+  let isFirst = r.firstVisit;
+  if (isFirst === undefined) { isFirst = !store.get('sv.seen.' + CODE); }   // older engine: remember on this device instead
+  store.set('sv.seen.' + CODE, '1');
+  const s = r.set, st = s && s.next && s.next.ingredient ? placeName(s.next.ingredient.station) : '';
+  const d = r.day || {}, left = d.left || 0;
+  // how many weapons today, when there's more than one
+  const count = left >= 2 ? (d.done ? 'You have ' + left + ' more weapons to forge today. ' : 'You have ' + left + ' weapons to forge today! ')
+    : (left === 1 && d.total >= 2 ? '1 more weapon to forge today. ' : '');
+  let sub = d.done && d.done === d.total ? "Today's weapons are all forged!" : d.nextDayName ? 'Your next weapon unlocks on ' + d.nextDayName + '.' : 'No homework waiting right now.';
+  if (s && s.finished) sub = count + 'Your weapon is ready at the Smithy.';
+  else if (s && s.retryWaiting && st) sub = count + 'You have a retry waiting at ' + st + '.';
+  else if (s && st && s.satchel > 0) sub = count + (count ? 'Pick up where you left off at ' : 'Your homework is waiting at ') + st + '.';
+  else if (s && st) sub = count ? count + 'Head to ' + st + ' to start.' : 'New homework! Head to ' + st + ' to start.';
+  $('welcomeT').textContent = (isFirst ? 'Welcome, ' : 'Welcome back, ') + first + '!';
+  $('welcomeS').textContent = sub;
+  const w = $('welcome'); w.classList.remove('out'); w.hidden = false;
+  const bye = () => { document.removeEventListener('pointerdown', bye, true); document.removeEventListener('keydown', bye, true); w.classList.add('out'); setTimeout(() => { w.hidden = true; }, 420); };
+  setTimeout(() => { document.addEventListener('pointerdown', bye, true); document.addEventListener('keydown', bye, true); }, 300);
+}
 
 /** Move on to whatever comes next: the next ingredient, or the forge. */
 function proceed() {
@@ -505,7 +529,9 @@ async function forge(f) {
     <p>Sold for <b>${f.sold} gold</b> and <b>${f.xp} XP</b>${f.heartBonus ? ` (including <b>${f.heartBonus} gold</b> for the hearts you kept)` : ''}.</p>
     <div><button class="btn" id="fShow">Smith's Showcase</button> <button class="btn sec" id="fOk">Back to the valley</button></div>`);
   c.querySelector('#fw').appendChild(swordIcon(f.result));
-  const refresh = async () => { FORGING = false; try { const r = await api('state'); ME = r; SET = r.set; hud(); proceed(); } catch (e) { toast(e.message); } };
+  const refresh = async () => { FORGING = false; try { const r = await api('state'); ME = r; SET = r.set; hud(); proceed();
+    const d = r.day || {}; if (d.left >= 1) toast(d.left === 1 ? 'One more weapon to forge today!' : d.left + ' more weapons to forge today!', 4500);
+    else if (d.total >= 2 && d.done === d.total) toast("All of today's weapons are forged. Great work!", 4500); } catch (e) { toast(e.message); } };
   c.querySelector('#fOk').onclick = () => { closeModal(); refresh(); };
   c.querySelector('#fShow').onclick = async () => { await refresh(); showcase(); };
 }
